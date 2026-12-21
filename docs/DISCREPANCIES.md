@@ -1,12 +1,12 @@
 # Documentation vs. source: CharacterMovementComponent networking in UE 5.5
 
-This list accompanies the paper "Analysis of Client Self-Prediction and Server Correction Mechanisms for Character Movement in Unreal Engine 5" (Journal of KIISE, under review). Table 2 of the paper summarizes the main discrepancies in seven rows, covering items 2, 3, 4 and 5 (one row), 13, 17, 18, and 19 of this list.
+This list accompanies the paper "Analysis of Client Self-Prediction and Server Correction Mechanisms for Character Movement in Unreal Engine 5" (submitted to the Journal of KIISE). Table 2 of the paper summarizes the main discrepancies in seven rows, covering items 2, 3, 4 and 5 (one row), 13, 17, 18, and 19 of this list.
 
 - Documentation: Epic Games, "Understanding Networked Movement in the Character Movement Component for Unreal Engine," Unreal Engine 5.5 Documentation (`application_version=5.5`), downloaded 2026-10-15.
 - Source: Unreal Engine 5.5.4, Changelist 40574608. This repository contains no engine source code; it gives file paths and line numbers only.
 - Paths are under `Engine/Source/Runtime/Engine/`. CMC.cpp = `Private/Components/CharacterMovementComponent.cpp`, CMC.h = `Classes/GameFramework/CharacterMovementComponent.h`, GNM.cpp = `Private/GameNetworkManager.cpp`, ND.cpp = `Private/NetDriver.cpp`, PC.cpp = `Private/PlayerController.cpp`, LevelTick.cpp = `Private/LevelTick.cpp`, World.h = `Classes/Engine/World.h`. BaseGame.ini is under `Engine/Config/`.
 - Types: **Different** (documentation and source disagree), **Not documented** (documentation does not mention it), **Missing detail** (correct but omits details), **Comment vs. code** (an engine comment disagrees with the code).
-- Items 1–18 come from the source analysis. Item 19 was found in post-hoc analysis of the main measurement and was not part of the hypothesis tests.
+- Items 1-18 come from the source analysis. Item 19 was found in post-hoc analysis of the main measurement and was not part of the hypothesis tests.
 
 | No. | Item | UE 5.5 documentation (or engine comment) | UE 5.5.4 source (file:line) | Type |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Types: Different 7, Not documented 8, Missing detail 3, Comment vs. code 1.
 
 ---
 
-## 한국어 원문 (연구 보고서 부록 A)
+## 한국어 원문
 
 파일은 UE 5.5.4 `Engine/Source/Runtime/Engine/` 아래다. CMC.cpp = Private/Components/CharacterMovementComponent.cpp, CMC.h = Classes/GameFramework/CharacterMovementComponent.h, GNM.cpp = Private/GameNetworkManager.cpp, ND.cpp = Private/NetDriver.cpp, PC.cpp = Private/PlayerController.cpp, LevelTick.cpp = Private/LevelTick.cpp, World.h = Classes/Engine/World.h이고, BaseGame.ini는 Engine/Config/ 아래다.
 
