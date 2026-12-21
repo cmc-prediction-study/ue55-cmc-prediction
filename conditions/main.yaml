@@ -1,0 +1,55 @@
+# 본 측정. 03 5절, docs/hypotheses_and_criteria.md. 정의는 39개이고, 실행 값이 같은 조건은 하나로 묶여 블록 태그가 합쳐진다.
+# 겹침은 A_mbase_a01 = D_h60_rtt100 하나라 38개 조건, 190회차다. dry-run이 목록을 낸다.
+set: main
+expected_runs: 190
+merge: true
+shuffle: pass
+reps: $reps
+premises: {"B 주입": $inject_b, "A·D 주입": $inject_ad, "E 입력": $input_block_e}
+common: {rtt_ms: 100, loss_pct: 0, host_fps: $fps_base, client_fps: 60, mpes: $mpes_base, adj_interval: 0.1,
+         input_file: Inputs/straight.csv, trial_seconds: $trial_seconds, predict: cmc}
+groups:
+  A:
+    blocks: [A]
+    id: "A_{m}_{a}"
+    base: {inject: $inject_ad}
+    factors:
+      m:
+        mbase: {mpes: $mpes_base}
+        mlow: {mpes: $mpes_low}
+        mhigh: {mpes: $mpes_high}
+      a:
+        a005: {adj_interval: 0.05}
+        a01: {adj_interval: 0.1}
+        a02: {adj_interval: 0.2}
+  B:
+    blocks: [B]
+    id: "B_rtt{rtt_ms}"
+    base: {inject: $inject_b}
+    factors:
+      rtt_ms: [0, 50, 100, 200, 400]
+  C:
+    blocks: [C]
+    id: "C_l{loss_pct}_{input}"
+    factors:
+      loss_pct: [0, 2, 5]
+      input:
+        straight: {input_file: Inputs/straight.csv}
+        rotate: {input_file: $input_rotate}
+        irregular: {input_file: $input_irregular}
+  D:
+    blocks: [D]
+    id: "D_h{host_fps}_rtt{rtt_ms}"
+    base: {inject: $inject_ad}
+    factors:
+      host_fps: $fps_d
+      rtt_ms: [100, 200]
+  E:
+    blocks: [E]
+    id: "E_{pawn}_rtt{rtt_ms}"
+    base: {input_file: $input_block_e}
+    factors:
+      pawn:
+        baseline: $pawn_baseline
+        character: $pawn_character
+      rtt_ms: [0, 50, 100, 200, 400]

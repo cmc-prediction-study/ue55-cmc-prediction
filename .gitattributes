@@ -1,0 +1,3 @@
+*.uasset binary
+*.umap binary
+Inputs/*.csv text eol=lf

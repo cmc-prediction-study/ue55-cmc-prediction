@@ -1,0 +1,18 @@
+# S12 고정 프레임 비교 세트(계획 결정 5, 변경 1). 판정하지 않는다(analyze.py는 set이 main일 때만 판정).
+# 블록 D와 같은 값(conditions/main.yaml groups.D)에 fixed_frame만 켠다. 고정 프레임은 호스트에만 걸린다(launch.py).
+# 값은 conditions/decisions.yaml에서 읽는다. 등록 파일(conditions/)은 건드리지 않는다.
+set: dfixed
+expected_runs: 30
+merge: false
+shuffle: pass
+reps: $reps
+common: {rtt_ms: 100, loss_pct: 0, host_fps: $fps_base, client_fps: 60, mpes: $mpes_base, adj_interval: 0.1,
+         input_file: Inputs/straight.csv, trial_seconds: $trial_seconds, predict: cmc, fixed_frame: true}
+groups:
+  DF:
+    blocks: [D]
+    id: "DF_h{host_fps}_rtt{rtt_ms}"
+    base: {inject: $inject_ad}
+    factors:
+      host_fps: $fps_d
+      rtt_ms: [100, 200]

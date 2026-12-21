@@ -1,0 +1,20 @@
+# UE 빌드·에디터 산출물
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+
+# Third Person 템플릿 콘텐츠(tools/fetch_template_content.py가 엔진 설치에서 복사한다). 측정 맵(Content/CmcLab/)만 추적한다
+/Content/*
+!/Content/CmcLab/
+
+# 측정 원자료
+Runs/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/

@@ -1,0 +1,264 @@
+# 판정 기준 확정본(2026-11-02). 사전 등록 태그 prereg-v1.
+# 태그 뒤에는 이 파일을 고치지 않는다. 고칠 일이 생기면 새 파일로 이유와 함께 남긴다.
+# 문장, 바뀐 이유, 결정, 조건표는 docs/hypotheses_and_criteria.md다.
+#
+# 항목의 뜻(analysis/criteria.py)
+#   metric: per_run.csv의 열, 또는 아래 metrics의 특수 지표
+#   agg: 회차 값을 모으는 법(sum, mean, max, min. 기본 mean)
+#   each_condition: 조건마다 agg로 모은 값 가운데 고르는 법. "모든 조건에서"의 기준이다
+#   where: per_run 열 = 값. block은 태그에 들어 있으면 맞다. compare가 있으면 where 값 − compare 값을 기준과 비교한다
+#   drop_conditions_if: 이 규칙에 걸리는 회차가 하나라도 있는 조건을 통째로 빼고 계산한다. 뺀 수를 근거 칸에 적는다
+#   also: 근거 칸에 합을 함께 적는 열
+# 값이 없으면 "자료 없음"이고 통과가 아니다. 한 가설의 판정은 그 가설의 모든 항목이 통과일 때 맞음이다.
+status: final
+registered: 2026-11-02
+scope: 본 측정 회차(set main, kind measure). 예비 회차의 값은 대조일 뿐 판정이 아니다.
+
+# 계산에 쓰는 값. analysis/params.yaml과 다르면 analyze.py가 멈춘다.
+definitions:
+  link_window_wide_rpcs: 6
+  speed_change_cm_s: 1.0
+  episode_gap_intervals: 2
+  motion_threshold_cm: 1.0
+
+metrics:
+  rtt_ms: 클라이언트 ExactPing의 시행 구간 중앙값(회차별). 왕복이다. x축과 초과 계산은 모두 이 값이다.
+  below_mpes_corrections: 시행 구간 판정 중 결과가 correction_decided이고 이동 모드가 같고 loc_diff_sq <= mpes_cm2인 행 수. 강제 보정(forced)은 결과가 달라 들어가지 않는다.
+  good_above_mpes: 시행 구간 판정 중 결과가 good이고 loc_diff_sq > mpes_cm2인 행 수.
+  gap_le_threshold: 시행 구간 corr_sent 중 since_adj_s <= threshold_s인 행 수(data_schema 규칙 5).
+  corr_large: 시행 구간 corr_sent, corr_dropped 중 large_correction = 1인 행 수.
+  corr_dropped: 시행 구간 srv_send 결과가 corr_dropped인 행 수.
+  corr_decided: 시행 구간 srv_judge 결과가 correction_decided인 행 수. 전송은 결정의 부분집합이다.
+  same_frame_skip_share: 보정이 먼저 결정된 프레임에서 그 뒤에 온 NewMove 판정 중 skipped_delay_bounds의 비율. 대상 회차의 합으로 계산한다.
+  replay_fit_r2: 대상 회차별 (rtt_ms, replay_mean_all) 점의 최소제곱 직선 R². replay_mean_all은 저장 이동 0개 재실행을 포함한 시행 구간 평균이다. 설정 왕복이 3수준 미만이면 값이 없다.
+  post_error_last_cm_max: 보낸 보정을 "실측 왕복 + 간격 × episode_gap_intervals"보다 긴 공백으로 묶고(펄스 하나가 묶음 하나), 묶음의 끝 보정에 대한 재실행 직후 위치와 같은 client_ts의 서버 처리 뒤 위치의 거리(cm) 최대. 재실행이 0개이면 값이 없고, 그 수는 post_error_last_missing에 남는다.
+  h3_link_ratio: 대상 회차 합의 (6 RPC 창에서 연결된 손실 사건 수) / (손실 사건 수). 손실 사건은 이어진 손실을 하나로 묶은 것이고, 연결은 보정 사건 첫 판정의 이동과 직전 손실 끝 사이 RPC 거리가 창 이하인 것이다. 한 손실 사건은 한 번만 센다.
+  h3_speed_excess: 대상 회차 합의 (연결된 손실 중 속도 변화 비율) − (시행 구간 전체 프레임 중 속도 변화 비율).
+  h3_speed_fisher_p: Fisher 단측(큼) p. 표는 [[연결된 손실 중 변화, 연결된 손실 중 변화 없음], [전체 프레임 중 변화 − 앞의 값, 전체 프레임 중 변화 없음 − 앞의 값]]이다. 대상 회차의 합이다.
+  속도 변화: 손실 사건의 첫 이동을 보낸 클라이언트 프레임에서 다음 프레임까지 속도 벡터(cli_pose의 vel_x, vel_y) 변화 크기 > speed_change_cm_s. 전체 프레임도 프레임마다 같은 계산이다.
+  gap_frames_share: 대상 회차의 보낸 보정 사이 호스트 프레임 수(시행 구간 frame 차)를 모두 합친 분포에서 frames에 든 간격의 비율.
+  gap_frames_below: 같은 분포에서 frames_below 프레임보다 짧은 간격의 개수.
+  trip_excess_ms: 회차마다 보낸 보정의 대상 이동을 클라이언트가 보낸 시각부터 그 보정을 받은 시각까지(qpc_s)의 평균 − 그 회차의 rtt_ms. 기준은 조건 안 회차의 평균이다.
+  reaction_ms: 입력 시작부터 화면 위치가 motion_threshold_cm 넘게 움직인 프레임까지(cli_pose). 중앙값.
+
+criteria:
+  # H1
+  - id: H1-1a
+    hypothesis: H1
+    text: 허용 기준 이하에서 결정된 보정 0건(이동 모드 불일치·강제 보정 제외)
+    metric: below_mpes_corrections
+    agg: sum
+    where: {}
+    op: "=="
+    value: 0
+    basis: 전 블록. 결정 2의 경계값 판정, 아래쪽
+  - id: H1-1b
+    hypothesis: H1
+    text: 허용 기준을 넘었는데 정상 판정된 이동 0건
+    metric: good_above_mpes
+    agg: sum
+    where: {}
+    op: "=="
+    value: 0
+    basis: 전 블록. 결정 2의 경계값 판정, 위쪽
+  - id: H1-2
+    hypothesis: H1
+    text: 큰 보정이 없는 조건에서 설정 간격 이하 전송 0건
+    metric: gap_le_threshold
+    agg: sum
+    where: {}
+    drop_conditions_if: {metric: corr_large, op: ">", value: 0}
+    op: "=="
+    value: 0
+    basis: 전 블록
+  - id: H1-3
+    hypothesis: H1
+    text: 블록 A 모든 조건에서 버린 보정 > 0
+    metric: corr_dropped
+    agg: sum
+    each_condition: min
+    where: {block: A}
+    op: ">"
+    value: 0
+    basis: 조건별 합의 최솟값
+  - id: H1-4
+    hypothesis: H1
+    text: 보정 결정 뒤 같은 프레임의 NewMove 판정 건너뜀 비율 100%
+    metric: same_frame_skip_share
+    where: {}
+    op: "=="
+    value: 1
+    basis: 전 블록
+  # H2
+  - id: H2-1
+    hypothesis: H2
+    text: 블록 B 재실행 수(0개 포함) 대 실측 왕복 직선 맞춤 R² 0.95 이상
+    metric: replay_fit_r2
+    min_levels: 3
+    where: {block: B, inject_mode: Pulse}
+    op: ">="
+    value: 0.95
+    basis: 순간형
+  - id: H2-2
+    hypothesis: H2
+    text: 재실행이 있는 블록 B 조건에서 펄스별 마지막 재실행 직후 오차 1.73 cm(허용 기준 3 cm²) 이하
+    metric: post_error_last_cm_max
+    agg: max
+    where: {block: B, inject_mode: Pulse}
+    also: [post_error_last_n, post_error_last_missing]
+    op: "<="
+    value: 1.73
+    basis: 순간형
+  # H3
+  - id: H3-1
+    hypothesis: H3
+    text: 직진 손실 5%에서 보정 0건
+    metric: corr_decided
+    agg: sum
+    where: {block: C, input_file: straight, set_loss_pct: 5}
+    also: [corr_forced, corr_sent]
+    op: "=="
+    value: 0
+    basis: 5회 합
+  - id: H3-2a
+    hypothesis: H3
+    text: 손실 대비 보정 연결 비율(6 RPC 창)이 rotate_240에서 직진보다 큼(손실 5%)
+    metric: h3_link_ratio
+    where: {block: C, input_file: rotate_240, set_loss_pct: 5}
+    compare: {block: C, input_file: straight, set_loss_pct: 5}
+    op: ">"
+    value: 0
+    basis: 5회 합의 비율 차
+  - id: H3-2b
+    hypothesis: H3
+    text: 손실 대비 보정 연결 비율(6 RPC 창)이 불규칙에서 직진보다 큼(손실 5%)
+    metric: h3_link_ratio
+    where: {block: C, input_file: irregular_s1, set_loss_pct: 5}
+    compare: {block: C, input_file: straight, set_loss_pct: 5}
+    op: ">"
+    value: 0
+    basis: 5회 합의 비율 차
+  - id: H3-3a
+    hypothesis: H3
+    text: 불규칙 손실 5%에서 연결된 손실 중 속도 변화 비율이 전체 프레임의 속도 변화 비율보다 큼
+    metric: h3_speed_excess
+    where: {block: C, input_file: irregular_s1, set_loss_pct: 5}
+    op: ">"
+    value: 0
+    basis: 5회 합
+  - id: H3-3b
+    hypothesis: H3
+    text: 위 차이의 Fisher 단측 p < 0.05
+    metric: h3_speed_fisher_p
+    where: {block: C, input_file: irregular_s1, set_loss_pct: 5}
+    op: "<"
+    value: 0.05
+    basis: 5회 합
+  # H4
+  - id: H4-1a
+    hypothesis: H4
+    text: 호스트 60fps 보정 전송 간격의 99% 이상이 6·7·8프레임
+    metric: gap_frames_share
+    frames: [6, 7, 8]
+    where: {block: D, set_host_fps: 60}
+    op: ">="
+    value: 0.99
+    basis: 왕복 100, 200 ms 합
+  - id: H4-1b
+    hypothesis: H4
+    text: 호스트 45fps 보정 전송 간격의 99% 이상이 5·6프레임
+    metric: gap_frames_share
+    frames: [5, 6]
+    where: {block: D, set_host_fps: 45}
+    op: ">="
+    value: 0.99
+    basis: 왕복 100, 200 ms 합
+  - id: H4-1c
+    hypothesis: H4
+    text: 호스트 30fps 보정 전송 간격의 99% 이상이 3·4프레임
+    metric: gap_frames_share
+    frames: [3, 4]
+    where: {block: D, set_host_fps: 30}
+    op: ">="
+    value: 0.99
+    basis: 왕복 100, 200 ms 합
+  - id: H4-2
+    hypothesis: H4
+    text: 호스트 45fps에서 5프레임 미만 간격 0건
+    metric: gap_frames_below
+    frames_below: 5
+    where: {block: D, set_host_fps: 45}
+    op: "=="
+    value: 0
+    basis: 왕복 100, 200 ms 합
+  - id: H4-3a
+    hypothesis: H4
+    text: 왕복 100 ms에서 이동 송신→그 보정 수신 − 실측 왕복의 조건 평균이 60fps < 45fps(ms 차)
+    metric: trip_excess_ms
+    where: {block: D, set_host_fps: 45, set_rtt_ms: 100}
+    compare: {block: D, set_host_fps: 60, set_rtt_ms: 100}
+    op: ">"
+    value: 0
+    basis: 조건 평균의 차
+  - id: H4-3b
+    hypothesis: H4
+    text: 왕복 100 ms에서 같은 값이 45fps < 30fps(ms 차)
+    metric: trip_excess_ms
+    where: {block: D, set_host_fps: 30, set_rtt_ms: 100}
+    compare: {block: D, set_host_fps: 45, set_rtt_ms: 100}
+    op: ">"
+    value: 0
+    basis: 조건 평균의 차
+  - id: H4-3c
+    hypothesis: H4
+    text: 왕복 200 ms에서 같은 값이 60fps < 45fps(ms 차)
+    metric: trip_excess_ms
+    where: {block: D, set_host_fps: 45, set_rtt_ms: 200}
+    compare: {block: D, set_host_fps: 60, set_rtt_ms: 200}
+    op: ">"
+    value: 0
+    basis: 조건 평균의 차
+  - id: H4-3d
+    hypothesis: H4
+    text: 왕복 200 ms에서 같은 값이 45fps < 30fps(ms 차)
+    metric: trip_excess_ms
+    where: {block: D, set_host_fps: 30, set_rtt_ms: 200}
+    compare: {block: D, set_host_fps: 45, set_rtt_ms: 200}
+    op: ">"
+    value: 0
+    basis: 조건 평균의 차
+
+# 블록 E는 가설이 아니라 판정하지 않는다. 예상값만 적는다.
+block_e_expected:
+  baseline: 반응 지연 reaction_ms = 실측 왕복 + 약 1프레임(1 cm 기준)
+  character: 반응 지연 reaction_ms = 약 1프레임(1 cm 기준)
+
+# 다시 측정하는 조건. 판정 대상에서 빼지 않고 다시 돌린 회차로 바꾼다.
+rerun_rules:
+  - id: R1
+    text: 시행 중 클라이언트가 앞이 아닌 표본 10% 초과
+    metric: fg_left_ratio
+    op: ">"
+    value: 0.1
+  - id: R2a
+    text: 호스트 60fps에서 25 ms 초과 프레임 3개 초과
+    metric: host_over_25ms
+    where: {set_host_fps: 60}
+    op: ">"
+    value: 3
+  - id: R2b
+    text: 호스트 45fps에서 25 ms 초과 프레임 3개 초과
+    metric: host_over_25ms
+    where: {set_host_fps: 45}
+    op: ">"
+    value: 3
+  - id: R2c
+    text: 호스트 30fps에서 50 ms 초과 프레임 3개 초과. 프레임이 33 ms라 25 ms를 쓸 수 없어 60fps의 25 ms와 같은 프레임 1.5배로 둔다
+    metric: host_over_50ms
+    where: {set_host_fps: 30}
+    op: ">"
+    value: 3
+  - id: R3
+    text: 실행 결과 실패(manifest result가 ok가 아님). analyze.py가 validation.md의 뺀 회차로 낸다
+
+# 기준과 다른 결과: 소스로 돌아가 원인을 찾고 과정을 기록한다. 기준과 가설은 고치지 않는다.

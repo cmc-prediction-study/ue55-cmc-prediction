@@ -1,0 +1,12 @@
+# S12 결정 6. 이미지 이름에서 .exe를 뺀 것, 대소문자 무시, 정규식 전체 일치.
+# 무인 측정 규칙(계획 변경 1-2): 회차 전에 있으면 기록만 하고 진행한다. 접속 뒤(시행 전)에 없던 것이
+# 회차 뒤에 있으면 시행 중에 뜬 것이라 그 회차를 다시 측정한다. 사람이 있는 사전 점검(s10_precheck)에서는 막는다.
+stop_common: ["Riot.*", "League.*", "VALORANT.*", "steam", "steamwebhelper", "EpicGamesLauncher", "EpicWebHelper",
+              "Battle\\.net.*", "Discord.*", "KakaoTalk.*", "Telegram", "Teams", "ms-teams", "slack", "Zoom", "Spotify",
+              "SOOP.*", "Afreeca.*", "chrome", "msedge", "firefox", "whale", "opera", "brave", "OneDrive", "Dropbox",
+              "GoogleDriveFS", "Adobe Desktop Service", "AdobeIPCBroker", "AdobeNotificationClient", "CCXProcess",
+              "CoreSync", "Creative Cloud.*"]
+# main2에서만: 시험 측정은 이 세션(VS Code)에서 돈다.
+stop_main2: ["Code", "codex", "Claude"]
+# 기록만 한다. msedgewebview2는 부모 프로세스 이름과 함께 남긴다(Windows 위젯·검색도 쓴다).
+warn: ["msedgewebview2", "AdobeUpdateService", "AGSService", "AGMService"]

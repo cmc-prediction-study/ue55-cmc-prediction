@@ -1,0 +1,4 @@
+name: pilot_c
+extends: pilot_b
+note: 시험 측정 (ㄷ). (ㄴ) + 모든 조건에 고정 프레임. 호스트에만 건다(계획 변경 1, 결정 3).
+fixed_frame: true

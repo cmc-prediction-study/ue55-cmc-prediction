@@ -1,0 +1,10 @@
+# 분석 값. 코드에 박지 않는다. 실제로 쓴 값은 결과 폴더의 params_used.yaml에 남는다.
+change_angle_deg: 5.0        # 손실 이동과 다음 이동의 가속 방향 차이 기준. 엔진 결합 금지 각도(CMC.cpp:12278)
+link_window_rpcs: 1          # 보정 사건의 첫 판정과 직전 손실 사이 RPC 수(참고 지표)
+link_window_wide_rpcs: 6     # 넓은 창(약 0.1초, 클라이언트 60fps). H3 판정의 창이다(docs/criteria.yaml)
+speed_change_cm_s: 1.0       # 다음 프레임까지 클라이언트 속도 벡터 변화가 이보다 크면 '속도가 변하는 중'이다(docs/criteria.yaml)
+extra_window_margin_s: 0.1   # 추가 보정의 넓은 창 = 실제 왕복 지연 + 이 값
+motion_threshold_cm: 1.0     # 반응 지연의 움직이기 시작 기준(XY 거리). 약 1.5 픽셀(S5 결정 4)
+motion_threshold_low_cm: 0.1 # 첫 이동 기준. CMC는 입력과 같은 프레임이다
+min_fit_levels: 3            # 직선 맞춤에 필요한 서로 다른 설정 왕복 지연 수
+episode_gap_intervals: 2     # 보정 묶음을 끊는 빈 시간 = 실제 왕복 + 보정 간격 × 이 값. 펄스 하나가 묶음 하나가 된다

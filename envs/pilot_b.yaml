@@ -1,0 +1,6 @@
+name: pilot_b
+extends: s10
+note: 시험 측정 (ㄴ). 두 UE 프로세스 HIGH(REALTIME 금지), 코어 분리(결정 1, 1부 4.1절), -corelimit=8(결정 2).
+priority: high
+affinity: {host: "0x0000FF", client: "0x00FF00", runner: "0xFF0000"}
+core_limit: 8

@@ -1,0 +1,86 @@
+# 이번 예비 측정 세트. 값은 이 파일에 고정한다. S9에서 decisions가 바뀌어도 예비의 뜻이 바뀌지 않게 한다.
+# load, A_inj, R에는 블록 태그를 달지 않는다. 판정 대조에 섞지 않고 group 열로 고른다.
+set: prelim
+expected_runs: 59
+shuffle: all
+vars:
+  sus30: {inject_mode: Sustained, inject_delta: -30, inject_start: 5}
+  pulse30: {inject_mode: Pulse, inject_delta: -30, inject_start: 5, inject_duration: 0.5, inject_period: 5, inject_count: 4}
+common: {rtt_ms: 100, loss_pct: 0, host_fps: 60, client_fps: 60, mpes: 3.0, adj_interval: 0.1,
+         input_file: Inputs/straight.csv, trial_seconds: 30, predict: cmc}
+groups:
+  E:
+    blocks: [E]
+    id: "E_{pawn}_rtt{rtt_ms}"
+    base: {input_file: $input_block_e}
+    factors:
+      pawn:
+        baseline: $pawn_baseline
+        character: $pawn_character
+      rtt_ms: [0, 50, 100, 200, 400]
+  load:
+    id: "load_{instr}"
+    base: {inject: $sus30}
+    factors:
+      instr:
+        ioff: {no_instrument: true}
+        ion: {}
+        check: {engine_logs: true}
+  A_inj:
+    id: "A_inj_{delta}"
+    base: {inject: $sus30, adj_interval: 0.2}
+    factors:
+      delta:
+        d20: {inject_delta: -20}
+        d30: {inject_delta: -30}
+        d35: {inject_delta: -35}
+  A:
+    blocks: [A]
+    id: "A_{m}_{a}"
+    base: {inject: $sus30}
+    factors:
+      m:
+        m025: {mpes: 0.25}
+        m3: {mpes: 3.0}
+        m25: {mpes: 25.0}
+      a:
+        a005: {adj_interval: 0.05}
+        a01: {adj_interval: 0.1}
+        a02: {adj_interval: 0.2}
+  B:
+    blocks: [B]
+    id: "B_{inj}_rtt{rtt_ms}"
+    factors:
+      inj:
+        sus: {inject: $sus30}
+        pulse: {inject: $pulse30}
+      rtt_ms: [0, 50, 100, 200, 400]
+  C:
+    blocks: [C]
+    id: "C_l{loss_pct}_{input}"
+    base: {trial_seconds: 60}
+    factors:
+      loss_pct: [0, 2, 5]
+      input:
+        straight: {input_file: Inputs/straight.csv}
+        rot120: {input_file: Inputs/rotate_120.csv}
+        irr1: {input_file: Inputs/irregular_s1.csv}
+  C_rot:
+    blocks: [C]
+    id: "C_rot_{input}"
+    base: {loss_pct: 5, trial_seconds: 60}
+    factors:
+      input:
+        rot060: {input_file: Inputs/rotate_060.csv}
+        rot240: {input_file: Inputs/rotate_240.csv}
+  D:
+    blocks: [D]
+    id: "D_h{host_fps}_rtt{rtt_ms}"
+    base: {inject: $sus30}
+    factors:
+      host_fps: [60, 45, 30, 20]
+      rtt_ms: [100, 200]
+  R:
+    id: R_base
+    reps: 5
+    base: {inject: $sus30, trial_seconds: 60}

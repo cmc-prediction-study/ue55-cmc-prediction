@@ -1,0 +1,15 @@
+name: s10
+note: S10 본 측정(main)과 같은 실행 옵션(모두 끔). 시험 측정 (ㄱ). PC 상태 점검은 (ㄴ)과 같다(계획 해석 1).
+priority: ""                                     # ""면 생성 방식을 바꾸지 않는다(S10과 같다)
+affinity: {host: "0", client: "0", runner: "0"}  # 0이면 바꾸지 않는다
+core_limit: 0
+fixed_frame: false
+checks:
+  ac_power: true
+  power_scheme: 381b4222-f694-41f0-9685-ff5bb260df2e   # 균형 조정(결정 7)
+  power_overlay: balanced                              # 전원 모드 균형(결정 7)
+  game_mode: "off"                                     # 결정 8. 따옴표가 없으면 YAML이 false로 읽는다
+  fixed_share_max: 0.01      # 고정 프레임이 아닌 프로세스: |delta_s - 1/fps| < 10 ns 비율 상한(계획 변경 2, main 최대 0)
+  fixed_share_min: 0.999     # 고정 프레임 프로세스(호스트): 같은 비율 하한(결정 4 F1, 변경 2)
+  stop: [stop_common]
+  warn: [warn]

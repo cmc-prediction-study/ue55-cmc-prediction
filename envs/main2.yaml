@@ -1,0 +1,4 @@
+name: main2
+extends: pilot_b
+note: 본 측정 main2와 비교 세트 dfixed. (ㄴ)과 같고 이 세션(VS Code 등)도 금지 목록에 넣는다. 고정 프레임은 조건 값(dfixed)으로만 켠다.
+checks: {stop: [stop_common, stop_main2]}

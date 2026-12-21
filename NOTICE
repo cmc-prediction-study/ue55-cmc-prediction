@@ -1,0 +1,37 @@
+NOTICE
+
+이 저장소의 아래 부분은 이 저장소의 라이선스(MIT, CC BY 4.0) 밖이다.
+
+1. 아래 9개 파일은 Unreal Engine 5.5 Third Person C++ 템플릿에서 만들었고 "Copyright Epic Games, Inc." 머리말을 그대로 두었다.
+   템플릿에서 온 부분은 Unreal Engine EULA를 따르고, 이 연구에서 더하거나 고친 부분은 MIT를 따른다.
+     Source/CmcLab.Target.cs
+     Source/CmcLabEditor.Target.cs
+     Source/CmcLab/CmcLab.Build.cs
+     Source/CmcLab/CmcLab.cpp
+     Source/CmcLab/CmcLab.h
+     Source/CmcLab/CmcLabCharacter.cpp
+     Source/CmcLab/CmcLabCharacter.h
+     Source/CmcLab/CmcLabGameMode.cpp
+     Source/CmcLab/CmcLabGameMode.h
+2. Third Person 템플릿 콘텐츠(Content/ 아래 212개 파일)는 넣지 않았다. tools/fetch_template_content.py가 사용자의 엔진 설치에서
+   복사하고 tools/template_content.csv의 sha256으로 확인한다. 그 목록에는 파일 경로, 크기, 해시만 있다.
+3. 코드 주석과 docs/의 엔진 파일 경로, 줄 번호, 식별자는 Unreal Engine 5.5.4 소스(Epic Games, Inc.)를 가리킨다.
+   엔진 소스 파일은 넣지 않았다.
+
+Unreal과 Unreal Engine은 미국과 그 밖의 지역에서 Epic Games, Inc.의 상표 또는 등록 상표다.
+
+
+English
+
+The following parts of this repository are outside its licenses (MIT, CC BY 4.0).
+
+1. The nine files listed above were created from the Unreal Engine 5.5 Third Person C++ template and keep the
+   "Copyright Epic Games, Inc." header. The parts that come from the template are subject to the Unreal Engine EULA;
+   the parts added or changed in this study are under MIT.
+2. The Third Person template content (212 files under Content/) is not included. tools/fetch_template_content.py copies it
+   from your engine installation and checks it against the SHA-256 values in tools/template_content.csv, which lists only
+   paths, sizes and hashes.
+3. Engine file paths, line numbers and identifiers in code comments and in docs/ refer to the Unreal Engine 5.5.4 source
+   (Epic Games, Inc.). No engine source files are included.
+
+Unreal and Unreal Engine are trademarks or registered trademarks of Epic Games, Inc. in the United States of America and elsewhere.

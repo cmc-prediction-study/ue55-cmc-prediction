@@ -1,0 +1,8 @@
+# cmclab_input v1
+# pattern=straight
+# seed=
+# params={"duration": 65.0, "fwd": 1.0, "yaw_deg": 0.0}
+# important_est=[{"rtt_s": 0.1, "ack_interval_s": 0.1, "client_fps": 60.0, "max_accel": 1500.0, "frames": 3890, "over_25_8": 0.0, "important": 0.0}, {"rtt_s": 0.135, "ack_interval_s": 0.1, "client_fps": 60.0, "max_accel": 1500.0, "frames": 3889, "over_25_8": 0.0, "important": 0.0}]
+t_s,move_fwd,move_right,yaw_deg
+0.000000,1.000000,0.000000,0.000000
+65.000000,1.000000,0.000000,0.000000
